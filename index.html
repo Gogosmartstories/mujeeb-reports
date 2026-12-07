@@ -140,8 +140,12 @@ f.addEventListener('submit',async e=>{
   try{
     const k=await derive(id);
     const fid=[...k.slice(0,5)].map(x=>x.toString(16).padStart(2,'0')).join('');
-    const r=await fetch('s/'+(parseInt(fid.slice(0,2),16)>>2).toString(16).padStart(2,'0')+'.json',{cache:'no-store'});
-    if(!r.ok)throw new Error('net');
+    const si=parseInt(fid.slice(0,2),16)>>2,sn=si.toString(16).padStart(2,'0')+'.json';
+    let r=null;
+    for(const path of ['s/'+sn,(2+(si>>4))+'-data/s/'+sn]){
+      try{const x=await fetch(path,{cache:'no-store'});if(x.ok){r=x;break}}catch(_){}
+    }
+    if(!r)throw new Error('net');
     const j=(await r.json())[fid];
     if(!j){say('لم يُعثر على تقرير لهذا الرقم. تأكدي من الرقم أو راجعي إدارة المدرسة.','err');return}
     const key=await crypto.subtle.importKey('raw',k.slice(16,48),'AES-GCM',false,['decrypt']);
